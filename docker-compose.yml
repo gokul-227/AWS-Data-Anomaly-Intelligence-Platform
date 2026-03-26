@@ -1,0 +1,37 @@
+version: "3.8"
+
+services:
+  backend:
+    build: ./backend
+    container_name: signalwatch-backend
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./backend:/app
+      - /app/__pycache__
+    env_file:
+      - .env.example
+    environment:
+      - ENVIRONMENT=development
+      - CORS_ORIGINS=http://localhost:5173
+    networks:
+      - signalwatch
+
+  frontend:
+    build: ./frontend
+    container_name: signalwatch-frontend
+    ports:
+      - "5173:5173"
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+    environment:
+      - VITE_API_URL=http://localhost:8000/api
+    depends_on:
+      - backend
+    networks:
+      - signalwatch
+
+networks:
+  signalwatch:
+    driver: bridge
